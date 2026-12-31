@@ -1,135 +1,31 @@
-# DevOps CI/CD Pipeline with Jenkins, Docker and Flask
+# Flask delivery with Jenkins and Docker
 
-This project demonstrates an end-to-end DevOps CI/CD pipeline using Jenkins, Docker and a Python Flask application.
+A small CI/CD lab that builds a tagged image, checks the Flask response and starts a demo container on the Jenkins agent.
 
-The goal of this project is to automate the process of building and deploying an application using modern DevOps practices.
+## Run locally
 
----
+From the repository root with Docker running, build the image and start the demo.
 
-## Project Overview
+```sh
+docker build -t devops-flask-app:local .
+docker run --rm -p 127.0.0.1:5000:5000 devops-flask-app:local
+```
 
-This project implements a simple DevOps workflow where code pushed to GitHub is automatically built and deployed using Jenkins and Docker.
+In a second terminal, run `curl -fsS http://127.0.0.1:5000/`. Expect **DevOps CI/CD Project Running**. Stop the foreground container with Ctrl+C before using the same port for Jenkins.
 
-The application is a Python Flask web service that runs inside a Docker container.
+## Configure Jenkins
 
----
+1. Use a dedicated Linux agent with Git, Docker, curl and a free local port 5000. The Docker daemon must run on the agent host.
+2. Create a Pipeline job using **Pipeline script from SCM**. Select Git, this repository and the main branch.
+3. Set the script path to [jenkinsfile](jenkinsfile) in lowercase. Choose **Build Now**. Automatic builds require a separately configured trigger.
 
-## Project Flow
+| Stage | Check |
+| --- | --- |
+| Checkout | Use the revision selected by Jenkins. |
+| Build | Install dependencies from `requirement.txt` and tag the image with the build number. |
+| Smoke test | Use Flask's test client inside the image to check HTTP status and body. |
+| Run demo | Replace the previous demo from the same job and check the loopback endpoint with curl. |
 
-Developer → GitHub → Jenkins Pipeline → Docker Image Build → Container Deployment
+The demo uses Flask's development server. It stays on the agent after a successful build. Run `docker logs christal-flask-demo` to investigate startup failures.
 
-### Pipeline Steps
-
-1. Developer pushes code to GitHub
-2. Jenkins pulls the latest source code
-3. Jenkins builds a Docker image
-4. Docker container runs the application
-5. Application becomes accessible through the server
-
----
-
-## Technologies Used
-
-- Python
-- Flask
-- Docker
-- Jenkins
-- Git
-- GitHub
-- Linux
-
----
-
-## Project Structure
-
-
-DevOps-CI-CD-Pipeline-with-Jenkins-Docker-and-Flask
-│
-├── app.py
-├── requirements.txt
-├── Dockerfile
-├── Jenkinsfile
-└── README.md
-
-
----
-
-## Application
-
-The project contains a simple Python Flask application.
-
-When the application runs, it returns:
-
-
-DevOps CI/CD Project Running
-
-
----
-
-## Docker Setup
-
-### Build Docker Image
-
-
-docker build -t devops-flask-app .
-
-
-### Run Docker Container
-
-
-docker run -p 5000:5000 devops-flask-app
-
-
-### Open Browser
-
-
-http://localhost:5000
-
-
----
-
-## Jenkins CI/CD Pipeline
-
-The Jenkins pipeline automates the following stages:
-
-- Clone repository from GitHub
-- Build Docker image
-- Run Docker container
-
-Pipeline stages:
-
-
-Clone Repository
-Build Docker Image
-Run Docker Container
-
-
----
-
-## Learning Outcomes
-
-Through this project I learned:
-
-- CI/CD pipeline automation
-- Docker containerization
-- Jenkins pipeline configuration
-- GitHub integration
-- DevOps workflow implementation
-
----
-
-## Future Improvements
-
-- Deploy application on Kubernetes
-- Add automated testing
-- Integrate monitoring with Prometheus and Grafana
-- Deploy infrastructure using Terraform
-
----
-
-## Author
-
-Christal Selvin
-
-GitHub:  
-https://github.com/christalselvin
+[Christal Selvin · DevOps portfolio](https://github.com/christalselvin)
