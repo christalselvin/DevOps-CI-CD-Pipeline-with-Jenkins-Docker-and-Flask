@@ -1,0 +1,17 @@
+name: Checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify lab
+        run: |
+          python3 -m pip install -r requirement.txt
+          python3 -m unittest -v
+          docker build -t flask-k8s-app:latest .
+          docker run -d --name smoke -p 127.0.0.1:5000:5000 flask-k8s-app:latest
+          curl --retry 8 --retry-connrefused -fsS http://localhost:5000/ | grep -Fx 'DevOps CI/CD Project Running'

@@ -1,6 +1,15 @@
 # Flask delivery with Jenkins and Docker
 
+[![Checks](https://github.com/christalselvin/DevOps-CI-CD-Pipeline-with-Jenkins-Docker-and-Flask/actions/workflows/checks.yml/badge.svg)](https://github.com/christalselvin/DevOps-CI-CD-Pipeline-with-Jenkins-Docker-and-Flask/actions/workflows/checks.yml)
+
 A small CI/CD lab that builds a tagged image, checks the Flask response and starts a demo container on the Jenkins agent.
+
+```mermaid
+flowchart TD
+A[Jenkins checkout] --> B[Docker build]
+B --> C[Flask smoke test]
+C --> D[Local container]
+```
 
 ## Run locally
 
