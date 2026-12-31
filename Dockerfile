@@ -1,12 +1,8 @@
-FROM python:3.9
-
+FROM python:3.12-slim
 WORKDIR /app
-
-COPY requirement.txt
-
-RUN pip install requirement.txt
-
-COPY ..
-
-CMD ["python","app.py"]
-
+COPY requirement.txt ./
+RUN pip install --no-cache-dir -r requirement.txt
+COPY app.py ./
+USER 10001
+EXPOSE 5000
+CMD ["python", "app.py"]
