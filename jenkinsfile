@@ -37,7 +37,7 @@ assert response.data == b"DevOps CI/CD Project Running"
                         docker rm -f "$name"
                     fi
                     docker run -d --name "$name" --label "demo.owner=$JOB_NAME" -p 127.0.0.1:5000:5000 devops-flask-app:$BUILD_NUMBER
-                    curl --retry 8 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:5000/ > smoke.txt
+                    curl --retry 8 --retry-all-errors --retry-delay 1 -fsS http://127.0.0.1:5000/ > smoke.txt
                     grep -Fx 'DevOps CI/CD Project Running' smoke.txt
                 '''
             }
