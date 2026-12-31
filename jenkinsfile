@@ -1,25 +1,46 @@
 pipeline {
     agent any
-
+    options {
+        disableConcurrentBuilds()
+        skipDefaultCheckout(true)
+    }
     stages {
-
-        stage('Clone Repository') {
+        stage('Checkout') {
             steps {
-                git 'https://github.com/christalselvin/devops-cicd-jenkins-docker.git'
+                checkout scm
             }
         }
-
-        stage('Build Docker Image') {
+        stage('Build') {
             steps {
-                sh 'docker build -t devops-flask-app .'
+                sh 'docker build -t devops-flask-app:$BUILD_NUMBER .'
             }
         }
-
-        stage('Run Docker Container') {
+        stage('Smoke test') {
             steps {
-                sh 'docker run -d -p 5000:5000 devops-flask-app'
+                sh '''
+                    docker run --rm devops-flask-app:$BUILD_NUMBER python -c '
+from app import app
+response = app.test_client().get("/")
+assert response.status_code == 200
+assert response.data == b"DevOps CI/CD Project Running"
+'
+                '''
             }
         }
-
+        stage('Run demo') {
+            steps {
+                sh '''
+                    set -eu
+                    name=christal-flask-demo
+                    if docker container inspect "$name" >/dev/null 2>&1; then
+                        test "$(docker inspect -f '{{ index .Config.Labels "demo.owner" }}' "$name")" = "$JOB_NAME"
+                        docker rm -f "$name"
+                    fi
+                    docker run -d --name "$name" --label "demo.owner=$JOB_NAME" -p 127.0.0.1:5000:5000 devops-flask-app:$BUILD_NUMBER
+                    curl --retry 8 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:5000/ > smoke.txt
+                    grep -Fx 'DevOps CI/CD Project Running' smoke.txt
+                '''
+            }
+        }
     }
 }
